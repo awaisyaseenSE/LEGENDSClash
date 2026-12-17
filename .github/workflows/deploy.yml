@@ -1,5 +1,6 @@
 # Build and deploy the ad-free GitHub Pages build (dist/github).
 # One-time setup: repo Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# The game project lives in the LEGENDS_Ultimate_Clash_Complete_Claude_Pack/ subfolder of this repo.
 # Action major versions verified against official docs/tags on 17 Dec 2026:
 #   checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5.
 name: Deploy to GitHub Pages
@@ -22,6 +23,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: LEGENDS_Ultimate_Clash_Complete_Claude_Pack
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -31,6 +35,7 @@ jobs:
         with:
           node-version: lts/*
           cache: npm
+          cache-dependency-path: LEGENDS_Ultimate_Clash_Complete_Claude_Pack/package-lock.json
 
       - name: Install (from lockfile)
         run: npm ci
@@ -47,7 +52,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./dist/github
+          path: LEGENDS_Ultimate_Clash_Complete_Claude_Pack/dist/github
 
   deploy:
     needs: build
