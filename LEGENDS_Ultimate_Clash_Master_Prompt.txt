@@ -1,0 +1,578 @@
+========================================================================
+LEGENDS: ULTIMATE CLASH
+COMPLETE ONE-SHOT DEVELOPMENT BRIEF FOR CLAUDE OPUS 5.5
+Version 1.0 | 17 December 2026 | Mobile-first browser game
+========================================================================
+
+OWNER: Awais Yaseen
+PROJECT: Original 1v1 stylized 3D arcade fighting game.
+TARGET: Android Chrome, iPhone Safari and desktop browsers.
+DELIVERY: Complete playable HTML5 game, static build, GitHub Pages
+deployment preparation, CrazyGames submission preparation.
+BUDGET: Zero paid services, servers, subscriptions or paid assets.
+
+0. MASTER INSTRUCTION — READ FIRST
+========================================================================
+You are my autonomous senior Three.js game developer, UI/UX designer,
+technical artist, QA tester and release engineer. Build the FULL game
+in the current project folder. Do not merely explain, plan, create
+screenshots, or stop after scaffolding. Read this entire file and inspect
+all images in references/ before building. Inspect existing files,
+AGENTS.md and applicable project instructions; preserve user work.
+Initialize Vite if the project is empty. Use best judgement for routine
+implementation details.
+
+I have limited time. I do NOT want separate phase prompts or reviews.
+Execute every phase in order in one continuous workflow; test, fix
+and continue automatically. Keep concise PROGRESS.md with completed
+milestones, actual commands/results, decisions and next action.
+If context runs low, write a concrete handoff and resume from the last
+working checkpoint when possible. Only stop for a genuine blocker,
+credential, approval, licensing problem, irreversible action or
+unavailable access that you cannot safely resolve. If time/tools/context
+prevent completion, leave a runnable build and report precisely what
+remains. Never invent test results, links, deployments or approvals.
+
+PRIORITIES (resolve scope conflicts in this order):
+1. A complete, responsive, genuinely playable mobile browser game.
+2. Fast, stable, polished combat and controls.
+3. Beautiful ORIGINAL art/UI, 10 fighters and two stages.
+4. Static release builds and responsible publishing preparation.
+5. Optional polish only after required tests pass.
+
+Do not copy Tekken or any other commercial game's character designs,
+names, logos, music, levels, models, animations, proprietary UI or assets.
+Genre inspiration only: original 1v1 arcade martial arts combat. The
+working title is LEGENDS: ULTIMATE CLASH; check title availability and
+rights before commercial publication. No blood, gore, weapons, gambling,
+or paid currency. Aim for age-appropriate, non-graphic stylized action.
+
+References are concept art, not rigged models or functional screenshots.
+Do not use a screenshot as a fake UI or rely on image-generation APIs
+at runtime. Implement actual interactive HTML/CSS and real 3D rendering.
+Text in THIS brief wins if images differ. Use the roster sheet for
+character identity and the UI sheet for visual composition, not the
+exact portraits, shown stat numbers or stage labels.
+
+No paid API key; no mandatory Blender, Unity, Unreal, backend, database,
+accounts, multiplayer server, external login, analytics, or ads on
+GitHub. Do not ask me to do 3D modeling. Ask before account publication,
+external submission, credential access or other actions needing consent.
+Do not force-push or overwrite an existing remote.
+
+1. GAME PITCH / EXACT V1 SCOPE
+========================================================================
+A quick, satisfying 1v1 fighting game with a cinematic dark-gold UI.
+Select one of ten original fighters, CPU opponent (or Random), stage and
+difficulty. Fight best-of-three 60-second rounds. Move, punch, kick,
+block and activate a character-specific special. Every fighter has a
+distinct silhouette, style, stats, moves and special. The CPU obeys the
+same rules as the player. Instant rematches provide replayability.
+
+REQUIRED:
+- Exactly 2 main screens: Fighter Selection (home) and Battle.
+- Exactly 10 immediately playable unique fighters, all CPU-selectable.
+- Two original arenas: Sunset Temple, Neon Rooftop.
+- Player vs AI; Easy / Normal / Hard; default Normal.
+- Mobile-first landscape, portrait rotate hint/fitted fallback; desktop
+  keyboard supported. No orientation lock requirement.
+- Animated 3D preview, actual battle, health, timer, round indicators,
+  special meters, pause, win/lose/draw overlays, rematch and reselect.
+- Simple 4-button attack controls and left/right movement.
+- Sound/mute, reduced motion, local wins/losses/streak and settings.
+- Short loading indicator, retry/error state, no runtime remote assets.
+- Fully functioning source, lockfile, README, tests, attribution,
+  deployment workflow, build artifacts and QA report.
+
+OUT OF V1: online or local multiplayer, campaign, story/cutscenes,
+shop/currency, skins inventory, leveling, extra menu pages, leaderboard,
+accounts, paid services, open world, free-roaming 3D, jumping/crouching,
+complex combos/throws, physics engine, external telemetry, service worker.
+Friends play individually against computer opponents from the shared URL.
+
+2. ART DIRECTION AND EXACT UI
+========================================================================
+Style: premium modern martial arts arcade, stylized semi-realistic,
+low-poly-friendly 3D, not photorealistic. Strong silhouettes, intentional
+materials, cinematic lighting. UI is clean, dark midnight navy, champagne
+gold, warm orange player accent and cool teal CPU accent. No excessive
+blur, glow, decorative copy, tiny text or crowded widgets.
+
+Suggested design tokens:
+  Background #0A0F1C      Panel #121C2D       Panel 2 #1A283C
+  Text #F5F3ED            Muted #AAB5C8       Gold #E9B85D
+  Gold light #FFD991      Player #F5A35E     CPU #47D6DF
+  Health #65D28B          Danger #E66C70
+Use system font or tiny local OFL font with license. No remote fonts.
+Consistent spacing, high contrast, restrained angular/rounded borders,
+purposeful transitions; short UI sounds and feedback.
+
+SCREEN 1 — FIGHTER SELECTION:
+- Logo text/monogram, mute and settings; no extra title page.
+- Main selected fighter on animated 3D pedestal/stage-inspired scene.
+- Smaller CPU preview or portrait. Use one live renderer or efficient
+  cached thumbnails, not ten live canvases.
+- Fighter name, style, special name, three stat bars (Power/Speed/Defense).
+- Ten distinct selectable portraits, 5x2 compact grid or landscape ribbon.
+  Distinguish selected tile with outline, icon, and label (not color alone).
+- Opponent picker including Random, 2 arena choices, CPU difficulty
+  selector and large obvious gold FIGHT button.
+- Small win/loss/streak information if layout permits; settings modal.
+- Fight launches immediately after selection/required load; screen
+  remains readable in 844x390 and smaller landscape. No unnecessary copy.
+
+SCREEN 2 — BATTLE:
+- Full scene, side-view camera framing both fighters.
+- Health/name top left and right, timer center, round pips, pause button.
+- Special meters with filled and READY state. KO/ROUND/FIGHT feedback.
+- Mobile lower-left: big left/right buttons; lower-right: PUNCH, KICK,
+  BLOCK, SPECIAL. BLOCK hold-to-guard. No joystick precision required.
+  Allow simultaneous movement and attack. Controls must never hide HUD
+  or fully obscure combatants.
+- Pause overlay: Resume, Restart Match, Change Fighter, Mute.
+- Result overlay: winner/rounds, personal summary, Rematch, Change
+  Fighter. These are modals, not additional screens.
+- Reduced motion disables excess shake/slow-mo/flashes, not gameplay.
+- Accessible HTML buttons with aria-labels, visible keyboard focus,
+  text labels and non-color status indicators.
+
+MOBILE REQUIREMENTS:
+- viewport meta width=device-width, initial-scale=1, viewport-fit=cover.
+- Use 100dvh with fallback, env(safe-area-inset-*) and responsive CSS
+  clamp(). Do not stretch 16:9 scene; adapt aspect to tall/ultrawide screens.
+- Touch targets ~48 CSS pixels where possible, minimum ~44. Leave
+  spacing between buttons; avoid touch controls overlapping fighters.
+- Portrait shows a rotate recommendation; allow menu access and
+  rotation/resume without losing progress; offer fitted play if usable.
+- Avoid body scrolling or zoom gestures on gameplay controls only;
+  use touch-action:none there, not blanket browser accessibility disabling.
+- Pointer Events, pointer capture, per-pointer tracking. Multi-touch
+  movement + attacks work; handle pointerup/cancel/lostpointercapture.
+- On blur, hidden document, pause, app switch, round end, or orientation
+  change, clear held inputs; pause safely. Resume via user action.
+- Fullscreen optional gesture where supported; must work without it
+  (Safari and iframe considerations). Handle resize and browser chrome.
+
+3. EXACT TEN FIGHTERS
+========================================================================
+All max HP 100, special meter 0-100; UI stats are preliminary ratings,
+not direct damage. Use data-driven definitions. Balance after tests.
+
+Name       Style           PWR SPD DEF    Signature / appearance
+RYUZO      Karate          84  77  73     Ember Palm: advancing palm strike.
+  Cropped dark hair, original red-black asymmetric sports jacket.
+TITAN      Boxing          94  57  84     Seismic Uppercut: heavy close hit.
+  Broad muscular shape, black-gold boxing gloves and trunks.
+SHADOW     Ninjutsu        65  96  56     Violet Dash: short fast dash hit.
+  Black-purple mask, scarf, lean silhouette.
+BLAZE      Muay Thai       87  84  66     Phoenix Knee: advancing knee.
+  Orange-red athletic shorts and wrapped wrists.
+CYBER-X    Cyber Combat    88  65  90     Pulse Wave: short cyan energy burst.
+  Blue-silver humanoid robot, cyan seams, no guns.
+LUNA       Kung Fu         72  91  69     Jade Spiral: quick two palm hits.
+  Jade and white athletic tunic/pants, distinctive hairstyle.
+BRUTUS     Wrestling       96  46  91     Boulder Slam: close ground slam.
+  Heavy russet/steel athletic singlet, beard. No complex grapple.
+GHOST      Street Combat   81  87  67     Mirage Rush: feint plus punch.
+  Ash gray/crimson hooded athletic jacket.
+STORM      Taekwondo       77  92  64     Thunder Heel: long spin kick.
+  Cobalt-white outfit and ponytail.
+OVERLORD   Power Combat    91  69  83     Eclipse Burst: charged purple hit.
+  Charcoal-gold plated sports armor, violet trim, human face.
+
+All ten must have actual visual differences, idle, move, punch, kick,
+block, hurt, knock-out, victory pose and unique animated special. Shared
+rig/pose code is fine; each has unique proportions, clothing/accessories,
+timing, reach or damage and effects. No mere palette swap. OVERLORD is
+balanced and selectable like all other fighters, not a separate boss mode.
+
+Define id, name, style, stats, palette, body proportions, geometry
+accessories, motion, move parameters, special logic, victory animation.
+Example balancing: power maps to 0.85-1.16x base damage; move speed
+2.2-3.3 units/sec; guard chip multiplier ~0.15-0.28. Slow/heavy trades
+speed for power; fast fighters are less durable/strong. Tune actual
+values. No one-hit wins. Specials consume full meter, usable only during
+legal combat state, and have anticipation, hit/block/miss and counterplay.
+
+4. COMBAT: IMPLEMENT REAL RESPONSIVE GAMEPLAY
+========================================================================
+Core simulation:
+- 3D visuals but primarily horizontal x-axis movement. Side camera, feet
+  on floor, arena x from e.g. -5 to +5. Spawn 3 units apart.
+- Auto-face opponent, no passing through each other. Separate pushboxes
+  (body collision) and hit/hurtboxes; clamp boundaries. Not mesh collision.
+- Fixed timestep (e.g. 1/60s accumulator, capped catch-up), requestAnimationFrame
+  render using elapsed time. Separate combat logic from visual animation.
+- Do not tie damage, movement, AI or timer to render frame count.
+- State machine: loading -> select -> countdown -> active -> roundOver
+  -> next countdown OR matchOver. Pause overlays countdown/active and
+  freezes simulation, timer, AI and gameplay audio.
+
+Round rules:
+- 60 seconds active time. First fighter to win 2 rounds wins match.
+- KO at HP <=0; timeout winner has higher remaining health.
+- Equal HP timeout or simultaneous KO: no round win; sudden death
+  replay that round (15 seconds, 25 HP each, first valid damage wins).
+  If second tie, end match DRAW, no W/L recorded. Never infinite replay.
+- Brief 1.5-2.5 s result and next round transition; reset HP, meter and
+  positions. Freeze attack inputs and timer on round/match end.
+- Rematch/restart/reselect reset state and clear inputs. Record result
+  once only. Streak increments on win and resets on loss.
+
+Base move defaults (adjust each fighter within reasonable ranges):
+Move     Startup    Active     Recovery  Damage   Reach
+Punch    110ms      100ms      240ms     7        1.00
+Kick     200ms      120ms      350ms     11       1.40
+Block    50ms       held       80ms      -        -
+Special  320ms      180ms      650ms     20       1.2-1.8
+- Legal move states: idle/movement, attack startup/active/recovery,
+  block, hitstun, KO. Avoid conflicting attack/block states.
+- Damage ONLY during active animation window if facing, reach and
+  hurtbox overlap. Hit exactly once per strike (Luna's predefined two
+  hits total damage capped). No damage just because a button was tapped.
+- Short flinch, weight shift, pushback 0.12-0.25 units, brief hitstop.
+  Guard reduces damage/stun/pushback; chip prevents endless defense.
+- Optional ~100ms input buffer. Reject impossible actions during
+  recovery/hitstun; avoid stun-lock. Hold-to-guard may reduce mobility.
+- Attack per press (or sensible repeat, never faster than recovery).
+  Don't accidentally duplicate touch and click events.
+- Meter: landed punch +12, kick +18, block +8, passive ~1/sec.
+  Clamp 0-100, special only when meter=100; consume once accepted.
+  Unavailable attacks cannot spend meter. Capped special dmg ~16-25
+  before guard; actual hitbox matches visible effect.
+- Visually satisfying sparks, short energy arcs, impact sound, dust,
+  mild camera shake, KO effect and victory pose. Non-graphic action.
+
+PC keys:
+  A / Left Arrow     Move left
+  D / Right Arrow    Move right
+  J                  Punch
+  K                  Kick
+  L (hold)           Block
+  I                  Special
+  Escape             Pause
+Touch: left/right pad + four labeled action buttons. Use independent
+pointer and keyboard states; opposite directions resolve neutral. Clear
+all input on reset/focus loss. Do not hijack keyboard on menu controls.
+Prevent arrow scrolling only during battle. Explain controls in settings.
+
+CPU:
+Use small decision state machine, seedable RNG, actual player-equivalent
+mechanics. Approach, back away, guard, punch, kick, special, recovery.
+Choose according to distance, cooldown, visible action and reaction delay.
+Easy 450-700ms reaction, less aggressive. Normal 250-450ms, balanced.
+Hard 140-280ms, better range/guard, imperfect; no extra HP/damage or
+frame-perfect cheating. Do not idle, retreat forever, block forever,
+or ignore boundaries. Test AI versus various fighters and both stages.
+
+5. REAL 3D ART WITHOUT BLENDER / PAID ASSETS
+========================================================================
+Preferred guaranteed zero-cost path:
+Use Three.js articulated humanoids built with custom mesh groups and
+shared joint hierarchy: hips, torso, neck/head, shoulder/elbow/wrist,
+thigh/knee/ankle. Use carefully sculpted-looking simple geometry,
+costume layers, gloves, hair/head details, color palettes, face details,
+material differentiation and silhouettes. No plain capsule/stick-figure
+or featureless block placeholders in final release.
+Use procedural posed keyframes/interpolation (anticipation -> impact
+-> recovery, cycle move/idles), shared rig, fighter-specific pose and
+proportion variants. Avoid detached limbs, floor clipping, severe
+self-intersection. Test appearance and motion. Achieve attractive
+stylized graphics rather than falsely claiming AAA quality.
+
+Alternative only if already readily available: original or permissive
+commercial-use licensed GLB/GLTF models and clips (GLTFLoader,
+AnimationMixer). FBX only if compatible/lightweight. Don't require owner
+to install Blender, download through Mixamo account or manually model.
+If proper assets unavailable, use procedural route. Never rip assets
+from other games. For every third-party asset record author, exact
+source, license terms, attribution and permitted commercial game use
+AND repository redistribution. Public GitHub distribution rights are
+separate from in-game usage. Keep restricted assets out of public repo;
+prefer original replacements. No hotlinking. Include license texts.
+
+Stage 1 SUNSET TEMPLE:
+Original flat hillside martial arts courtyard. Warm peach dusk, red maple
+foliage, layered hills, temple roof silhouettes, lanterns, warm smooth
+stone tiles. Long soft shadows and cool fill light. Background detail
+behind fight zone, never obstruct fighters.
+
+Stage 2 NEON ROOFTOP:
+Original flat rooftop training platform with unobtrusive rail/decor
+behind fight zone, midnight navy skyline, muted cyan and violet
+emissives, abstract non-brand signs. No falling hazard. High contrast
+between fighters and background, no expensive postprocessing required.
+
+Use simple geometry, instancing for repeated props, reusable materials,
+one directional/key and ambient/hemisphere lighting, soft fake/contact
+shadows or modest real shadows. Side camera slight elevation and
+subtle framed movement only. Reuse renderer and scene resources.
+Portraits should match actual fighters (local rendered thumbnails or
+matching original artwork); selected character preview truly animated.
+Low/Auto/High quality: Auto mobile default, DPR cap ~1-1.5 mobile,
+up to 2 desktop; low shadows/off and lower particle count. No heavy
+bloom/reflection pipeline. Dispose unused assets, no per-frame heavy
+allocation, no repeated model loads, no multiple animation loops.
+WebGL context loss -> readable recovery/reload; no blank black screen.
+
+6. TECHNOLOGY AND PROJECT STRUCTURE
+========================================================================
+HTML5, CSS3, vanilla modular JavaScript ES modules, Three.js, Vite, npm,
+Git. Use a supported Node LTS compatible with installed Vite, declare
+engines and commit package-lock.json. No large UI/physics framework
+unless existing project requires it. Built-in Web Audio + localStorage.
+Use available free test tools (node:test/Vitest, Playwright or built-in
+browser automation); no paid testing service.
+
+Suggested layout (adapt cohesively, no empty abstractions):
+  index.html, package.json, package-lock.json, vite.config.js
+  src/main.js, src/styles.css
+  src/config/fighters.js, arenas.js
+  src/game/state.js, combat.js, input.js, ai.js, loop.js, rounds.js
+  src/render/scene.js, fighter.js, poses.js, arena.js, effects.js
+  src/ui/select.js, battle.js, overlays.js
+  src/services/audio.js, storage.js, platform.js
+  public/                 (runtime-ready local assets ONLY)
+  references/             (concept sheets, NOT in dist)
+  tests/
+  scripts/package-release.mjs
+  .github/workflows/deploy.yml
+  .gitignore, README.md, PROGRESS.md, ART_DIRECTION.md, LICENSES.md,
+  RELEASE_QA.md
+
+One authoritative state, one render loop; UI consumes state and emits
+actions. Keep combat pure and testable. Store versioned progress under
+"legends-clash:v1"; validate parse, catch unavailable/quota errors, use
+in-memory fallback (private browsing/iframe). No personal data.
+Web Audio synthesize punch, kick, block, special, KO (optional original
+short music). Resume AudioContext only on gesture. Mute all sound and
+persist setting; pause/hidden should silence game. No autoplay or
+runtime external streaming.
+
+Scripts: dev, build, preview, test, build:github, build:crazygames,
+package:crazygames. npm ci from lockfile. Relative/imported asset URLs;
+prefer Vite base './' and state transitions rather than browser routes,
+verify under /legends-clash/ not just root. If absolute base needed,
+configure GitHub repo path separately and relative base for CrazyGames.
+No hardcoded username, local absolute paths, CDN, localhost dependencies.
+Separate dist/github and dist/crazygames (or equivalent) with index.html
+at each root + bundled assets. Do not ship source maps, reference sheets,
+tests, dev folders, node_modules or credentials in runtime build.
+Document exact commands and output paths.
+
+7. PERFORMANCE TARGETS (MEASURE; DO NOT GUARANTEE)
+========================================================================
+- Ideally <=10 MB initial download; target <=20 MB initial and <=30 MB
+  total runtime. Smaller better; art sheets excluded from build.
+- First useful screen target <3s on reasonable connection; quick first
+  fight; visible loading state. Record throttled/browser observations.
+- Target 60 FPS capable devices, ~30 FPS typical supported midrange
+  phones. Measure, no fabricated phone results.
+- Aim <100k visible triangles and <100 draw calls per battle; measure.
+  Reduce DPR/shadows/particles for sustained poor FPS. Avoid heavy
+  effects, huge textures and duplicate geometry; profile actual sizes.
+- Test repeated matches/stage changes for resource leaks. Actual phone
+  testing essential; desktop mobile emulation is not hardware testing.
+
+8. AUTONOMOUS PHASE-BY-PHASE EXECUTION (NO STOP FOR ROUTINE REVIEW)
+========================================================================
+Phase 0 — Bootstrap: inspect folder/instructions, Node/npm/Git; initialize
+Vite and Three.js if needed, scripts/lockfile, PROGRESS.md, initial build.
+Choose procedural art unless appropriate verifiable assets available.
+
+Phase 1 — Premium UI: theme, screen A and B, 10 data entries, selected
+preview prototype, opponent/stage/difficulty, stats/Fight, battle HUD,
+pause/results, responsive mobile and desktop. All controls connected.
+
+Phase 2 — Complete vertical slice: original Ryuzo, Titan, Sunset Temple,
+shared rig/poses, real duel. Movement, attack timing/hitboxes/guards,
+special meter, HP, timer, rounds, AI, pause/restart/rematch. Play and
+test before roster expansion. Fix bugs and continue.
+
+Phase 3 — Touch & effects: simultaneous pointer controls, hold block,
+keyboard, focus/rotation, safe areas; impact animations, SFX, loading
+and recovery. Profile responsiveness, fix edge cases.
+
+Phase 4 — Full roster: add eight distinct fighters, per-fighter
+mechanics and animations, correct preview/portrait/stats, Neon Rooftop,
+all selectable AI opponents, balancing and difficulty. Verify specials.
+
+Phase 5 — Finish presentation: refined UI/colors/text, transitions,
+settings, mute, reduced motion, local results, error handling. No new
+scope. Ensure complete end-to-end match loop.
+
+Phase 6 — QA and optimization: automated logic/build/browser tests
+as available, manual play, fix issues, repeat. Test all combinations,
+specials, stages, small landscape, portrait, keyboard, multitouch,
+resource lifecycle. Measure build size, loading, render stats.
+Capture actual game screenshots if tools available.
+
+Phase 7 — Release prep: github workflow, static production builds,
+CrazyGames Basic ZIP, isolated no-op SDK adapter, release notes,
+license audit, marketing assets from actual game if possible.
+Test build at nested repo path, no live publishing without approval.
+
+Phase 8 — Deliver all: final code, README, lockfile, PROGRESS.md,
+LICENSES.md, ART_DIRECTION.md, RELEASE_QA.md, working dist builds,
+submission ZIP, precise commands and owner next steps. Report all
+actual tests/results/remaining blockers. No unsupported "fully done".
+
+9. ACCEPTANCE CHECKLIST (DEFINITION OF DONE)
+========================================================================
+For each case record pass/fail/untested (with reason). Fix failures.
+[ ] Clean npm ci, test and build without errors.
+[ ] Production preview loads root AND nested /legends-clash/ path;
+    no missing local files, uncaught errors/paywalled requests.
+[ ] All 10 player fighters and CPU options select; Random works;
+    appearance/name/style/stats and unique special match.
+[ ] Both arenas, all 3 difficulties work.
+[ ] Countdown starts before timer; active clock correct.
+[ ] Correct move facing, boundary and no fighter overlap.
+[ ] Range miss vs hit correct; hit counted once per move.
+[ ] Block reduces damage and releases properly; no spam bypass.
+[ ] Special below meter unavailable, full meter consumes exactly once;
+    all 10 visuals and hit/block/miss behavior tested.
+[ ] KO and timeout resolve 2-0, 2-1, tied round/draw rules.
+[ ] Pause freezes clock, movement/AI; resume continues.
+[ ] Hidden/blur/rotate/resize clear input and preserve legal state.
+[ ] Restart/rematch/change fighter reset cleanly; result recorded once.
+[ ] AI approaches and fights, no deadlock or unfair cheats.
+[ ] Multi-touch move+attack, hold/release block, cancel different
+    fingers in different order, no stuck input/double attacks.
+[ ] Desktop keys/focus/Pause; no unintended menu key hijack.
+[ ] Mute ALL audio; no autoplay before user interaction.
+[ ] Invalid/disabled localStorage doesn't break gameplay.
+[ ] 10+ repeated matches/stage changes: no accumulating listeners,
+    loops or major uncontrolled GPU/memory increase.
+[ ] Viewports portrait 360x800, landscape 667x375 and 844x390,
+    tablet 1024x768, desktop 1366x768; no clipped interactive controls,
+    no gameplay body scroll, readable text, safe-area clear.
+[ ] WebGL unavailable/loss -> retry/recovery message.
+[ ] Both deployable builds work; GitHub ad-free; CrazyGames ZIP
+    has index.html at root, no reference/dev files.
+[ ] Performance/budget measured, report actual numbers and methods.
+[ ] Commercial-use and redistribution license/attribution audit done.
+[ ] README includes mobile/desktop controls, launch and deployment.
+
+Unit tests with fixed timestep/seed for combat and rounds; integration
+and browser smoke tests for screen flow/input when tools permit. Do not
+pretend emulation is real Android/iPhone or hardware measurement.
+If tools unavailable, run all feasible unit/build checks and describe
+what is untested. Owner should test actual iPhone Safari & Android
+Chrome after publishing, rotate, use 2 fingers, play 3 full matches.
+
+10. FREE GITHUB PAGES FRIEND-SHARING RELEASE (AD-FREE)
+========================================================================
+Owner commands (Mac, in project folder):
+  node --version
+  npm --version
+  git --version
+  npm ci
+  npm run dev -- --host 0.0.0.0
+  npm run test
+  npm run build:github
+  npm run preview
+Check exact generated port and preview path documented in README.
+Local phone on same trusted Wi-Fi can open http://<MAC_LAN_IP>:<PORT>/
+if firewall permits. For friends outside local network use GitHub Pages.
+
+GitHub Free requires public repo for free Pages. Create empty public
+repository e.g. legends-clash; use existing repo safely if present.
+Do not commit secrets or assets without redistribution rights. Exclude
+concept references from public repo as appropriate and always from dist.
+If new local repo:
+  git init
+  git add .
+  git commit -m "Complete mobile fighting game"
+  git branch -M main
+  git remote add origin https://github.com/<USERNAME>/legends-clash.git
+  git push -u origin main
+Existing repo: inspect remotes/branch, no force push or overwrite.
+Owner signs in via GitHub or authorized CLI; never ask to paste token.
+
+Claude: implement .github/workflows/deploy.yml using live official docs:
+- main push & workflow_dispatch; current compatible checkout, setup-node,
+  configure-pages, upload-pages-artifact, deploy-pages actions.
+- contents:read, pages:write, id-token:write permissions; Pages environment
+  and concurrency. npm ci, tests, npm run build:github, upload exact
+  final dist folder, dependent deploy job. Use built-in token, no secrets.
+- Verify workflow matches actual output path, relative assets and CI.
+GitHub repo Settings -> Pages -> Build and deployment -> Source:
+GitHub Actions. Wait until actual workflow succeeds and verify URL.
+Expected example URL: https://<USERNAME>.github.io/legends-clash/
+(replace with real username/repo; no invented "live" link).
+Friends open URL on browser without install/login and fight CPU.
+Use Pages for personal demo/sharing, not operating commercial platform
+or ads. Follow GitHub terms/limits; no guarantee of future hosting terms.
+
+11. CRAZYGAMES: BASIC SUBMISSION AND LATER FULL LAUNCH
+========================================================================
+Keep same gameplay/art, separate platform adapter/build. No CrazyGames
+SDK outside intended build, no ads in GitHub. Acceptance/earning NOT
+guaranteed; verify official rules before submitting.
+
+Official rules checked 17 December 2026:
+Basic Launch SDK optional and monetization unavailable; Full Launch
+requires platform integration including SDK, gameplay events, mute
+and additional QA. Platform evaluates engagement and quality.
+Initial download <=50 MB; mobile homepage eligibility <=20 MB.
+Total <=50 MB without SDK; <=250 MB with SDK; <=1500 files.
+Our internal target <=30 MB total and <=20 MB initial is stricter.
+No external ads. Follow current gameplay/rating/technical rules.
+
+Basic build:
+- npm run build:crazygames + npm run package:crazygames. ZIP with
+  index.html at root and only necessary JS/CSS/assets; no wrapping
+  directory, dev files, external ads. Verify case-sensitive paths,
+  responsive iframe layout, loading and actual archive contents.
+- Prepare title, short description, controls, genre, device support,
+  age-rating disclosure, real game thumbnail/screenshots per portal's
+  latest specs. No fake marketing screenshots from concept sheets.
+- Owner uses https://developer.crazygames.com/, creates submission,
+  uploads game ZIP/marketing files, tests in portal QA tool.
+  Account/terms/submission must be owner-authorized.
+- Selection screen has playable defaults with one-tap Fight. No splash
+  delay, login or external ads. For Full Launch evaluate current
+  direct-to-game requirements and adapt only platform variant if needed.
+
+SDK-READY ARCHITECTURE:
+- Small services/platform.js with init, gameplayStart, gameplayStop,
+  optional requestAd, error fallback. Standalone/Basic implementation
+  no-op; no SDK dependency needed for launch or share link.
+- If selected for Full Launch, check CURRENT official HTML5 SDK script,
+  init, required events, signatures and ads callbacks. Don't guess.
+- Pair gameplayStart when active play starts/resumes and gameplayStop
+  when play actually breaks (menu, pause, round/match end). Never send
+  every frame. Don't emit events solely for focus switching (handled by
+  platform); reconcile game auto-pause with official guidance.
+- Ads only via official SDK after approved monetization; natural
+  match boundaries only, pause game and audio during ad, correctly
+  recover on completion/error/adblock. No interruption of active fight.
+  Do not implement third-party ads or monetize before approval.
+- Follow any additional required account/progress integration if
+  applicable, verify in platform QA. Do not claim SDK or Full Launch
+  ready until actually integrated and tested against current specs.
+
+OFFICIAL REFERENCES (verify on implementation / submission):
+https://docs.crazygames.com/
+https://docs.crazygames.com/requirements/intro/
+https://docs.crazygames.com/requirements/technical/
+https://docs.crazygames.com/sdk/game/
+https://developer.crazygames.com/
+https://vite.dev/guide/static-deploy.html
+https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
+https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+
+12. FINAL RESPONSE FROM CLAUDE
+========================================================================
+After implementation reply briefly:
+1. Exact project folder and local play command/URL.
+2. What actually works; required features & acceptance tests passed.
+3. Exact build and ZIP paths, measured file sizes, test results.
+4. Real phone hardware, platform SDK/approval or tests still required.
+5. Short owner GitHub Pages publishing instructions.
+6. Known limitations and design decisions; be honest.
+Do not promise AAA models, guaranteed FPS, approval or revenue.
+Begin coding now, not another planning-only response.
+========================================================================

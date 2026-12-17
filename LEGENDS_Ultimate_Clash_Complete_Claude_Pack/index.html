@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0A0F1C" />
+    <meta name="description" content="LEGENDS: ULTIMATE CLASH — an original 1v1 stylized 3D arcade fighting game. Pick one of ten fighters and battle the CPU in your browser." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>LEGENDS: Ultimate Clash</title>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" /></symbol>
+        <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" /><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.5 4.6v-2.2l-2.3-.5a6.8 6.8 0 0 0-.7-1.6l1.3-2-1.6-1.6-2 1.3c-.5-.3-1-.5-1.6-.7L13.1 3.5h-2.2l-.5 2.3c-.6.2-1.1.4-1.6.7l-2-1.3-1.6 1.6 1.3 2c-.3.5-.5 1-.7 1.6l-2.3.5v2.2l2.3.5c.2.6.4 1.1.7 1.6l-1.3 2 1.6 1.6 2-1.3c.5.3 1 .5 1.6.7l.5 2.3h2.2l.5-2.3c.6-.2 1.1-.4 1.6-.7l2 1.3 1.6-1.6-1.3-2c.3-.5.5-1 .7-1.6z" fill="currentColor" /></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" /><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" /></symbol>
+        <symbol id="i-fist" viewBox="0 0 24 24"><path d="M7 9.5V7.2a1.6 1.6 0 0 1 3.2 0V9h.2V6.6a1.6 1.6 0 0 1 3.2 0V9h.2V7.2a1.6 1.6 0 0 1 3.2 0v2.4a1.6 1.6 0 0 1 1.6 1.6v3.3c0 3.1-2.5 5.5-5.6 5.5h-1.6A5.4 5.4 0 0 1 5 14.6v-2.1c0-1.5 1-2.6 2-3z" fill="currentColor" /></symbol>
+        <symbol id="i-kick" viewBox="0 0 24 24"><circle cx="8" cy="4.5" r="2.2" fill="currentColor" /><path d="M9.5 8l-3 5 3 2.5-2 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M8 11l5 1.5 8-3.5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6.2c0 4.8-3.4 8.5-8 9.8-4.6-1.3-8-5-8-9.8V5.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" /><path d="M12 6v12" stroke="currentColor" stroke-width="1.6" /></symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.5 2c.6 3.3 4.9 5.7 4.9 10.6A5.4 5.4 0 0 1 12 18a5.4 5.4 0 0 1-5.4-5.4c0-2.3 1.2-3.9 2.5-5 .1 1.6.8 2.8 2 3.4-.4-3.6.4-6.4 1.4-9z" fill="currentColor" /><path d="M12 22a3 3 0 0 1-3-3c0-1.6 1.5-2.6 2-4.2.9 1.2 4 2.2 4 4.2a3 3 0 0 1-3 3z" fill="currentColor" opacity=".55" /></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+        <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2" /><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" /><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /><circle cx="15.5" cy="8.5" r="1.5" fill="currentColor" /><circle cx="8.5" cy="15.5" r="1.5" fill="currentColor" /></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+        <symbol id="i-power" viewBox="0 0 24 24"><path d="M13 2L5 13.5h6L10 22l9-12.5h-6z" fill="currentColor" /></symbol>
+        <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+        <symbol id="i-rotate" viewBox="0 0 48 48"><rect x="14" y="6" width="20" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="3" /><path d="M8 30a16 16 0 0 0 10 12M40 18A16 16 0 0 0 30 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /><path d="M30 2l0 6-6 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></symbol>
+      </defs>
+    </svg>
+
+    <div id="app" data-screen="loading">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div id="vignette" aria-hidden="true"></div>
+      <div id="flash" aria-hidden="true"></div>
+
+      <!-- LOADING -->
+      <section id="loading" class="overlay loading" aria-live="polite">
+        <div class="load-card">
+          <div class="logo logo--big" aria-hidden="true"><span class="logo-mark">L</span><span class="logo-text"><b>LEGENDS</b><small>ULTIMATE CLASH</small></span></div>
+          <div class="load-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="load-fill"></span></div>
+          <p id="load-status" class="muted">Preparing the arena…</p>
+        </div>
+      </section>
+
+      <!-- SCREEN 1: FIGHTER SELECTION -->
+      <section id="select" class="screen select" aria-label="Fighter selection" hidden>
+        <header class="topbar">
+          <div class="logo" aria-label="Legends: Ultimate Clash"><span class="logo-mark" aria-hidden="true">L</span><span class="logo-text"><b>LEGENDS</b><small>ULTIMATE CLASH</small></span></div>
+          <div class="record" id="record" aria-label="Your record"></div>
+          <div class="top-actions">
+            <button class="icon-btn" id="btn-mute" type="button" aria-label="Mute sound" aria-pressed="false"><svg><use href="#i-sound" /></svg></button>
+            <button class="icon-btn" id="btn-settings" type="button" aria-label="Settings"><svg><use href="#i-gear" /></svg></button>
+          </div>
+        </header>
+
+        <div class="sel-main">
+          <div class="panel info-panel">
+            <span class="tag tag--p1">YOU</span>
+            <h1 id="f-name" class="f-name">RYUZO</h1>
+            <p id="f-style" class="f-style">Karate</p>
+            <div class="stats" id="f-stats">
+              <div class="stat"><svg aria-hidden="true"><use href="#i-power" /></svg><span class="stat-label">Power</span><span class="stat-bar"><i data-stat="power"></i></span><b data-val="power">0</b></div>
+              <div class="stat"><svg aria-hidden="true"><use href="#i-speed" /></svg><span class="stat-label">Speed</span><span class="stat-bar"><i data-stat="speed"></i></span><b data-val="speed">0</b></div>
+              <div class="stat"><svg aria-hidden="true"><use href="#i-shield" /></svg><span class="stat-label">Defense</span><span class="stat-bar"><i data-stat="defense"></i></span><b data-val="defense">0</b></div>
+            </div>
+            <div class="special-box">
+              <span class="special-label"><svg aria-hidden="true"><use href="#i-flame" /></svg>Special</span>
+              <strong id="f-special">Ember Palm</strong>
+              <small id="f-special-desc"></small>
+            </div>
+          </div>
+
+          <div class="preview-area" id="preview-area" aria-hidden="true"></div>
+
+          <div class="panel options-panel">
+            <div class="opp-card">
+              <span class="tag tag--cpu">CPU OPPONENT</span>
+              <div class="opp-row">
+                <button class="icon-btn icon-btn--sm" id="opp-prev" type="button" aria-label="Previous opponent"><svg><use href="#i-left" /></svg></button>
+                <div class="opp-portrait"><img id="opp-portrait" alt="" /><svg class="opp-random-icon" aria-hidden="true"><use href="#i-dice" /></svg></div>
+                <div class="opp-meta"><strong id="opp-name">TITAN</strong><small id="opp-style">Boxing</small></div>
+                <button class="icon-btn icon-btn--sm" id="opp-next" type="button" aria-label="Next opponent"><svg><use href="#i-right" /></svg></button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label" id="arena-label">Arena</span>
+              <div class="seg seg--arena" role="radiogroup" aria-labelledby="arena-label" id="arena-seg"></div>
+            </div>
+            <div class="field">
+              <span class="field-label" id="diff-label">CPU level</span>
+              <div class="seg" role="radiogroup" aria-labelledby="diff-label" id="diff-seg"></div>
+            </div>
+            <button class="fight-btn" id="btn-fight" type="button"><span>FIGHT</span></button>
+          </div>
+        </div>
+
+        <div class="roster" id="roster" role="radiogroup" aria-label="Choose your fighter"></div>
+      </section>
+
+      <!-- SCREEN 2: BATTLE -->
+      <section id="battle" class="screen battle" aria-label="Battle" hidden>
+        <div class="hud">
+          <div class="hud-side hud-side--p1">
+            <img class="hud-portrait" id="hud-p1-img" alt="" />
+            <div class="hud-bars">
+              <div class="hud-name"><span id="hud-p1-name">RYUZO</span><span class="hud-tag">YOU</span><span class="pips" id="hud-p1-pips" aria-label="Rounds won"></span></div>
+              <div class="hp" role="meter" aria-label="Your health" aria-valuemin="0" aria-valuemax="100" id="hud-p1-hp"><i class="hp-trail"></i><i class="hp-fill"></i><b class="hp-num"></b></div>
+              <div class="meter" id="hud-p1-meter" aria-label="Your special meter"><i></i><span class="meter-label">SPECIAL</span></div>
+            </div>
+          </div>
+          <div class="hud-center">
+            <div class="timer" id="hud-timer" aria-label="Time remaining">60</div>
+            <div class="round-label" id="hud-round">ROUND 1</div>
+          </div>
+          <div class="hud-side hud-side--p2">
+            <div class="hud-bars">
+              <div class="hud-name"><span class="pips" id="hud-p2-pips" aria-label="CPU rounds won"></span><span class="hud-tag hud-tag--cpu">CPU</span><span id="hud-p2-name">TITAN</span></div>
+              <div class="hp hp--p2" role="meter" aria-label="CPU health" aria-valuemin="0" aria-valuemax="100" id="hud-p2-hp"><i class="hp-trail"></i><i class="hp-fill"></i><b class="hp-num"></b></div>
+              <div class="meter meter--p2" id="hud-p2-meter" aria-label="CPU special meter"><i></i><span class="meter-label">SPECIAL</span></div>
+            </div>
+            <img class="hud-portrait" id="hud-p2-img" alt="" />
+          </div>
+          <button class="icon-btn pause-btn" id="btn-pause" type="button" aria-label="Pause"><svg><use href="#i-pause" /></svg></button>
+        </div>
+
+        <div class="announcer" id="announcer" aria-live="assertive" role="status"></div>
+        <div class="kb-hint" id="kb-hint">A/D move · J punch · K kick · L block · I special · Esc pause</div>
+
+        <div class="controls" id="touch-controls">
+          <div class="dpad" id="dpad" role="group" aria-label="Move" data-left="0" data-right="0">
+            <span class="dpad-half dpad-left" aria-hidden="true"><svg><use href="#i-left" /></svg></span>
+            <span class="dpad-half dpad-right" aria-hidden="true"><svg><use href="#i-right" /></svg></span>
+          </div>
+          <div class="actions">
+            <button class="act act--block" data-action="block" type="button" aria-label="Block (hold)"><svg aria-hidden="true"><use href="#i-shield" /></svg><span>BLOCK</span></button>
+            <button class="act act--special" data-action="special" type="button" aria-label="Special" id="btn-special"><svg aria-hidden="true"><use href="#i-flame" /></svg><span>SPECIAL</span><i class="act-ring"></i></button>
+            <button class="act act--punch" data-action="punch" type="button" aria-label="Punch"><svg aria-hidden="true"><use href="#i-fist" /></svg><span>PUNCH</span></button>
+            <button class="act act--kick" data-action="kick" type="button" aria-label="Kick"><svg aria-hidden="true"><use href="#i-kick" /></svg><span>KICK</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAUSE -->
+      <div class="modal" id="modal-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card">
+          <h2 id="pause-title">Paused</h2>
+          <div class="modal-actions">
+            <button class="btn btn--gold" id="pause-resume" type="button">Resume</button>
+            <button class="btn" id="pause-restart" type="button">Restart Match</button>
+            <button class="btn" id="pause-change" type="button">Change Fighter</button>
+            <button class="btn btn--ghost" id="pause-mute" type="button" aria-pressed="false">Mute Sound</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div class="modal" id="modal-result" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+        <div class="modal-card result-card">
+          <p class="result-kicker" id="result-kicker">MATCH OVER</p>
+          <h2 id="result-title" class="result-title">YOU WIN</h2>
+          <p class="result-sub" id="result-sub"></p>
+          <div class="result-stats" id="result-stats"></div>
+          <p class="result-record" id="result-record"></p>
+          <div class="modal-actions modal-actions--row">
+            <button class="btn btn--gold" id="result-rematch" type="button">Rematch</button>
+            <button class="btn" id="result-change" type="button">Change Fighter</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="modal" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+        <div class="modal-card settings-card">
+          <h2 id="settings-title">Settings</h2>
+          <div class="setting">
+            <span>Sound</span>
+            <button class="toggle" id="set-sound" type="button" role="switch" aria-checked="true" aria-label="Sound"><i></i></button>
+          </div>
+          <div class="setting">
+            <span>Reduced motion</span>
+            <button class="toggle" id="set-motion" type="button" role="switch" aria-checked="false" aria-label="Reduced motion"><i></i></button>
+          </div>
+          <div class="setting">
+            <span id="q-label">Graphics</span>
+            <div class="seg seg--sm" role="radiogroup" aria-labelledby="q-label" id="set-quality"></div>
+          </div>
+          <div class="setting">
+            <span id="tc-label">Touch controls</span>
+            <div class="seg seg--sm" role="radiogroup" aria-labelledby="tc-label" id="set-touch"></div>
+          </div>
+          <div class="setting" id="fs-row">
+            <span>Fullscreen</span>
+            <button class="btn btn--sm" id="set-fullscreen" type="button">Toggle</button>
+          </div>
+          <details class="help">
+            <summary>Controls</summary>
+            <table>
+              <tr><th>Move</th><td>A / D or ← / →</td><td>Left/right pad</td></tr>
+              <tr><th>Punch</th><td>J</td><td>PUNCH</td></tr>
+              <tr><th>Kick</th><td>K</td><td>KICK</td></tr>
+              <tr><th>Block</th><td>Hold L</td><td>Hold BLOCK</td></tr>
+              <tr><th>Special</th><td>I (meter full)</td><td>SPECIAL</td></tr>
+              <tr><th>Pause</th><td>Esc</td><td>Pause button</td></tr>
+            </table>
+            <p class="muted small">Win 2 rounds to win the match. Specials need a full meter — land hits, block, or wait to fill it.</p>
+          </details>
+          <div class="modal-actions modal-actions--row">
+            <button class="btn btn--ghost btn--sm" id="set-reset" type="button">Reset record</button>
+            <button class="btn btn--gold" id="set-close" type="button">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PORTRAIT HINT -->
+      <div class="overlay rotate" id="rotate-hint" hidden>
+        <div class="rotate-card">
+          <svg class="rotate-icon" aria-hidden="true"><use href="#i-rotate" /></svg>
+          <h2>Rotate for the best fight</h2>
+          <p class="muted">Landscape gives you room for both fighters and controls.</p>
+          <button class="btn" id="rotate-continue" type="button">Play in portrait</button>
+        </div>
+      </div>
+
+      <!-- FATAL / RECOVERY -->
+      <div class="overlay fatal" id="fatal" role="alertdialog" aria-labelledby="fatal-title" hidden>
+        <div class="modal-card">
+          <h2 id="fatal-title">Graphics unavailable</h2>
+          <p id="fatal-msg" class="muted"></p>
+          <div class="modal-actions modal-actions--row">
+            <button class="btn btn--gold" id="fatal-retry" type="button">Retry</button>
+            <button class="btn" id="fatal-reload" type="button">Reload</button>
+          </div>
+        </div>
+      </div>
+      <noscript><p class="noscript">LEGENDS: Ultimate Clash needs JavaScript and WebGL to run.</p></noscript>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

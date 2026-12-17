@@ -1,0 +1,23 @@
+# dependencies / build output
+node_modules/
+dist/
+release/
+test-results/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# secrets (never commit)
+.env
+.env.*
+
+# Owner-private planning material — excluded from the public repo by default.
+# Concept sheets are reference-only (never shipped in dist). Remove these lines
+# if you deliberately want them public.
+references/
+LEGENDS_Ultimate_Clash_Master_Prompt.txt
+START_HERE.txt
