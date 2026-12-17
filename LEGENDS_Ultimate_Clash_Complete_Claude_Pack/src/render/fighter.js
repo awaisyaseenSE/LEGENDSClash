@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { Kit, assemble, createMaterials, JOINTS, DIM } from './models.js';
 import { LOOKS } from './looks.js';
 import { buildPoses, attackTimeline, lerpPose, POSE_LEN, IDX, ease } from './poses.js';
-import { deriveFighter } from '../game/combat.js';
+import { deriveFighter, GETUP_MS, DASH } from '../game/combat.js';
+import { MOVE_IDS } from '../config/fighters.js';
 
 export const TURN = Math.PI / 2 - 0.42; // 3/4 view toward the camera
 const _v = new THREE.Vector3();
@@ -40,11 +41,8 @@ export class FighterView {
     Object.assign(this, a); // root, turn, scaleG, joints, meshes, dangles, triangles
     this.turn.rotation.y = TURN;
     this.poses = buildPoses(def);
-    this.timelines = {
-      punch: attackTimeline('punch', this.d.moves.punch),
-      kick: attackTimeline('kick', this.d.moves.kick),
-      special: attackTimeline('special', this.d.moves.special, this.d.moves.special.type),
-    };
+    this.timelines = {};
+    for (const id of MOVE_IDS) this.timelines[id] = attackTimeline(id, this.d.moves[id], this.d.moves.special.type);
     this.cur = Float32Array.from(this.poses.stance);
     this.target = new Float32Array(POSE_LEN);
     this.tmp = new Float32Array(POSE_LEN);
@@ -125,7 +123,7 @@ export class FighterView {
       case 'attack': {
         const tl = this.timelines[f.move.id];
         this.evalTimeline(tl, f.t + alpha * 16.67);
-        rate = 34;
+        rate = 42;
         break;
       }
       case 'block':
@@ -142,8 +140,29 @@ export class FighterView {
         break;
       case 'hitstun': {
         const k = Math.min(1, f.t / Math.max(1, f.dur));
-        lerpPose(this.target, P.hurt, P.stance, ease.in(k));
-        rate = k < 0.3 ? 40 : 16;
+        lerpPose(this.target, f.hurtKind === 'mid' ? P.hurtMid : P.hurtHigh, P.stance, ease.in(k));
+        rate = k < 0.3 ? 46 : 16;
+        break;
+      }
+      case 'down': {
+        const k = Math.min(1, f.t / 380);
+        lerpPose(this.target, f.hurtKind === 'mid' ? P.hurtMid : P.hurtHigh, P.ko, ease.out(k));
+        rate = 20;
+        break;
+      }
+      case 'getup': {
+        const k = Math.min(1, f.t / GETUP_MS);
+        if (k < 0.5) lerpPose(this.target, P.ko, P.getupCrouch, ease.inOut(k * 2));
+        else lerpPose(this.target, P.getupCrouch, P.stance, ease.inOut((k - 0.5) * 2));
+        rate = 22;
+        break;
+      }
+      case 'dash': {
+        const dur = f.dashDir > 0 ? DASH.fwdMs : DASH.backMs;
+        const pz = f.dashDir > 0 ? P.dash : P.backdash;
+        const k = Math.min(1, f.t / dur);
+        lerpPose(this.target, pz, P.stance, k < 0.6 ? 0 : (k - 0.6) / 0.4);
+        rate = 26;
         break;
       }
       case 'ko': {
@@ -228,7 +247,7 @@ export class FighterView {
     }
     // blob shadow follows hips horizontally
     this.blob.position.z = cur[E.rootZ] * 0.6;
-    const ko = f.state === 'ko' ? Math.min(1, f.t / 500) : 0;
+    const ko = f.state === 'ko' || f.state === 'down' ? Math.min(1, f.t / 500) : f.state === 'getup' ? 1 - Math.min(1, f.t / 300) : 0;
     this.blob.scale.z = 0.6 * this.def.body.scale * (1 + ko * 2.2);
     this.blob.position.x = 0;
     // hit flash
@@ -236,7 +255,7 @@ export class FighterView {
       this.flashT -= dt;
       const kf = Math.max(0, this.flashT / this.flashDur);
       const c = this.flashColor;
-      this.materials.cloth.emissive.setRGB(c.r * kf * 0.32, c.g * kf * 0.32, c.b * kf * 0.32);
+      this.materials.cloth.emissive.setRGB(c.r * kf * 0.2, c.g * kf * 0.2, c.b * kf * 0.2);
       this.materials.skin.emissive.copy(this.materials.cloth.emissive);
       this.materials.metal.emissive.copy(this.materials.cloth.emissive);
     } else if (this.flashT > -1) {

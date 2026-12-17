@@ -5,6 +5,7 @@ An original, mobile-first 1v1 stylized 3D arcade fighting game that runs in the 
 - 10 original fighters, each with its own model, stats, timing, reach and an animated special move
 - 2 original arenas: **Sunset Temple** and **Neon Rooftop**
 - CPU opponent on Easy / Normal / Hard, using exactly the same rules as the player
+- 3-hit combo strings with knockdowns, dash/backdash, head/body hit reactions and a combo counter
 - Touch controls (multi-touch) and keyboard, pause, rematch, local win/loss/streak record, mute, reduced motion and graphics quality settings
 - No accounts, servers, ads, analytics, paid services or downloaded assets. All art and sound are generated in code at runtime.
 
@@ -20,6 +21,15 @@ An original, mobile-first 1v1 stylized 3D arcade fighting game that runs in the 
 | Block | Hold **BLOCK** | Hold **L** |
 | Special (needs a full meter) | **SPECIAL** (glows when READY) | **I** |
 | Pause | ⏸ button (top-right) | **Esc** |
+| Dash / backdash | Double-tap the pad forward / back | Double-tap **D** / **A** (or arrows) |
+
+**Combos:** keep pressing as your hits land to chain up to 3 moves. The last hit is a finisher that **knocks the opponent down**:
+- PUNCH, PUNCH, PUNCH: jab, cross, then the fighter's own finisher (uppercut, hook, backfist, elbow, hammer fist or double palm)
+- PUNCH, KICK / PUNCH, PUNCH, KICK: string into a knockdown kick (knee, side kick or front kick)
+- KICK, KICK: kick into the fighter's finishing kick (roundhouse, axe kick, high front or side kick)
+- With a full meter, SPECIAL can cancel a landed hit.
+
+Later hits in a combo do slightly less damage. A knocked-down fighter can't be hit until they're back on their feet. Strings only continue when the previous hit connects (hit or block), and blocked finishers are slow, so the CPU will punish them.
 
 You can move and attack at the same time with two fingers. The special meter fills when you land hits (punch +12, kick +18), block (+8), and slowly over time (+1 per second). First to win 2 rounds wins the match. If a round ends tied, a 15-second **sudden death** round follows (25 HP each, first hit wins). If sudden death also ties, the match is a **draw** and nothing is recorded.
 

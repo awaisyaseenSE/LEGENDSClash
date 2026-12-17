@@ -311,7 +311,7 @@ function onEvent(e, m) {
       platform.gameplayStart();
       break;
     case 'attack':
-      playSfx('whoosh', { volume: e.move === 'kick' ? 1 : 0.7 });
+      playSfx('whoosh', { volume: e.move === 'punch' || e.move === 'punch2' ? 0.7 : 1 });
       break;
     case 'special':
       playSfx('special', { pitch: e.side === 0 ? 1 : 0.85 });
@@ -323,9 +323,20 @@ function onEvent(e, m) {
         b.animate && b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 160 });
       }
       break;
+    case 'dash':
+      playSfx('dash');
+      director.event(e, m.fighters, state.views, rm);
+      break;
+    case 'land':
+      playSfx('land');
+      director.event(e, m.fighters, state.views, rm);
+      break;
+    case 'knockdown':
+      break;
     case 'hit':
     case 'armor':
-      playSfx(e.move === 'special' ? 'heavy' : e.move === 'kick' ? 'kick' : 'punch');
+      if (e.type === 'hit' && e.combo >= 2) hud.showCombo(e.side, e.combo, e.knockdown);
+      playSfx(e.move === 'special' ? 'heavy' : e.knockdown ? 'finisher' : e.move === 'kick' || e.move === 'kick2' || e.move === 'pkick' ? 'kick' : 'punch', { volume: 1 + Math.min(0.3, ((e.combo || 1) - 1) * 0.12) });
       if (e.type === 'armor') playSfx('armor');
       director.event(e, m.fighters, state.views, rm);
       if (e.move === 'special' && !rm) flashScreen(0.18);

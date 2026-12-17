@@ -135,6 +135,52 @@ export function buildPoses(def) {
   P.kickWind = pose({ ...D({ crouch: -0.1 }), ...kw, knL: [st.crouch * 0.7, 0, 0], thL: [st.lead * 0.3, 0, st.spread] });
   P.kickHit = pose({ ...D({ crouch: -0.15 }), ...kh, knL: [0.15, 0, 0], thL: [0.05, 0, st.spread * 0.5] });
 
+  // ---------- reactions, knockdown, dash ----------
+  P.hurtHigh = P.hurt;
+  P.hurtMid = pose({ ...D({ crouch: 0.22 }), spine: [0.55, -0.1, 0], chest: [0.3, 0, 0], head: [0.35, 0, 0], shL: [-0.9, 0, -0.25], elL: [-1.9, 0, 0], shR: [-0.8, 0, -0.3], elR: [-2.0, 0, 0], rootZ: -0.1 });
+  P.getupCrouch = pose({ ...D({ crouch: 0.75 }), spine: [0.55, 0, 0], chest: [0.2, 0, 0], head: [-0.2, 0, 0], shL: [-0.9, 0, 0.2], elL: [-0.4, 0, 0], shR: [-0.3, 0, 0.3], elR: [-0.6, 0, 0] });
+  P.dash = pose({ ...D({ lead: -0.45, rear: 0.5, crouch: 0.12 }), spine: [0.35, 0, 0], chest: [0.1, 0, 0], head: [-0.15, 0, 0] });
+  P.backdash = pose({ ...D({ lead: 0.15, rear: -0.1, crouch: 0.15 }), spine: [-0.25, 0, 0], head: [0.1, 0, 0], rootZ: -0.05 });
+
+  // ---------- strings ----------
+  // punch2: the other hand
+  if (pType === 'jab') {
+    P.punch2Wind = pose({ ...D(), chest: [st.lean * 0.4, -0.35, 0], shR: [-0.45, 0, 0.15], elR: [-2.15, 0, 0] });
+    P.punch2Hit = pose({ ...D({ lead: -0.15, rear: 0.12 }), hips: [0, 0.25, 0], spine: [0.12, 0.2, 0], chest: [0.08, 0.6, 0], shR: [-1.58, 0, -0.14], elR: [-0.05, 0, 0], rootZ: 0.14 });
+  } else {
+    P.punch2Wind = pose({ ...D(), chest: [st.lean * 0.4, 0.3, 0], shL: [-0.6, 0, 0.1], elL: [-2.1, 0, 0] });
+    P.punch2Hit = pose({ ...D({ lead: -0.18 }), hips: [0, st.twist - 0.3, 0], spine: [0.12, -0.25, 0], chest: [0.06, -0.55, 0], shL: [-1.58, 0, -0.1], elL: [-0.05, 0, 0], shR: [-0.7, 0, -0.2], elR: [-2.1, 0, 0], rootZ: 0.14 });
+  }
+  const finP = {
+    uppercut: [{ crouch: 0.32, spine: [0.45, -0.45, 0], chest: [0.15, -0.35, 0], shR: [0.25, 0, 0.3], elR: [-1.8, 0, 0] }, { crouch: -0.2, spine: [-0.2, 0.45, 0], chest: [-0.12, 0.45, 0], shR: [-2.7, 0, -0.1], elR: [-0.8, 0, 0], shL: [-0.7, 0, 0.3], elL: [-1.9, 0, 0], head: [-0.3, 0, 0], rootZ: 0.16 }],
+    hook: [{ crouch: 0.1, chest: [0.1, -0.7, 0], hips: [0, -0.3, 0], shR: [-0.6, 0, 0.9], elR: [-1.3, 0, 0] }, { crouch: 0.12, hips: [0, 0.45, 0], spine: [0.2, 0.35, 0], chest: [0.12, 0.75, 0], shR: [-1.45, 0, 0.75], elR: [-1.15, 0, 0], shL: [-0.6, 0, 0.2], elL: [-2.0, 0, 0], rootZ: 0.16 }],
+    backfist: [{ hips: [0, -0.6, 0], chest: [0, -0.7, 0], shL: [-1.0, 0, -0.5], elL: [-2.2, 0, 0] }, { hips: [0, -0.9, 0], spine: [0.05, -0.4, 0], chest: [0, -0.7, 0], shL: [-1.55, 0, 0.55], elL: [-0.15, 0, 0], shR: [-0.6, 0, 0.3], elR: [-1.9, 0, 0], head: [0, -0.3, 0], rootZ: 0.14 }],
+    elbow: [{ chest: [0.05, -0.5, 0], shR: [-1.8, 0, 0.6], elR: [-2.5, 0, 0] }, { crouch: 0.12, hips: [0, 0.4, 0], spine: [0.25, 0.3, 0], chest: [0.15, 0.7, 0], shR: [-1.45, 0, 0.35], elR: [-2.45, 0, 0], shL: [-0.7, 0, 0.2], elL: [-2.0, 0, 0], rootZ: 0.2 }],
+    hammer: [{ crouch: -0.15, spine: [-0.3, 0, 0], chest: [-0.15, 0, 0], shL: [-2.9, 0, -0.25], elL: [-0.6, 0, 0], shR: [-2.9, 0, -0.25], elR: [-0.6, 0, 0], head: [-0.25, 0, 0] }, { crouch: 0.3, spine: [0.6, 0, 0], chest: [0.25, 0, 0], shL: [-1.15, 0, -0.3], elL: [-0.3, 0, 0], shR: [-1.15, 0, -0.3], elR: [-0.3, 0, 0], head: [-0.3, 0, 0], rootZ: 0.16 }],
+    palm: [{ crouch: 0.12, shL: [0.45, 0, 0.3], elL: [-1.7, 0, 0], shR: [0.45, 0, 0.3], elR: [-1.7, 0, 0] }, { crouch: 0.22, lead: -0.25, spine: [0.2, 0, 0], shL: [-1.55, 0, -0.2], elL: [-0.05, 0, 0], haL: [1.0, 0, 0], shR: [-1.55, 0, -0.25], elR: [-0.05, 0, 0], haR: [1.0, 0, 0], rootZ: 0.18 }],
+  }[mo.finP || 'uppercut'];
+  const withStance = (o) => {
+    const { crouch = 0, lead = 0, ...rest } = o;
+    return { ...D({ crouch, lead }), ...rest };
+  };
+  P.punch3Wind = pose(withStance(finP[0]));
+  P.punch3Hit = pose(withStance(finP[1]));
+  const finK = {
+    round: [{ hips: [0, 0.6, 0], thR: [-1.3, 0, 0.7], knR: [2.1, 0, 0] }, { hips: [0, 1.1, 0], spine: [-0.28, -0.6, -0.4], chest: [-0.05, -0.3, 0], thR: [-2.05, 0, 0.7], knR: [0.08, 0, 0], flatR: 0, rootZ: 0.08 }],
+    front: [{ thR: [-1.6, 0, 0], knR: [2.1, 0, 0], spine: [-0.1, 0, 0] }, { thR: [-1.95, 0, 0], knR: [0.05, 0, 0], anR: [0.4, 0, 0], spine: [-0.38, 0, 0], chest: [-0.12, 0, 0], flatR: 0, rootZ: 0.14 }],
+    side: [{ hips: [0, 0.7, 0], thR: [-1.4, 0, 0.4], knR: [2.2, 0, 0] }, { hips: [0, 1.0, 0], spine: [-0.15, -0.55, -0.5], chest: [0, -0.3, 0], thR: [-1.75, 0, 0.75], knR: [0.03, 0, 0], flatR: 0, rootZ: 0.08 }],
+    axe: [{ thR: [-2.7, 0, 0.2], knR: [0.05, 0, 0], spine: [-0.3, 0, 0], flatR: 0, shL: [-1.0, 0, 0.3], shR: [-0.6, 0, 0.6] }, { thR: [-1.25, 0, 0.1], knR: [0.05, 0, 0], spine: [0.15, 0, 0], flatR: 0.3, rootZ: 0.16 }],
+  }[mo.finK || 'round'];
+  P.kick2Wind = pose({ ...D({ crouch: -0.12 }), ...finK[0], knL: [st.crouch * 0.6, 0, 0], thL: [st.lead * 0.3, 0, st.spread] });
+  P.kick2Hit = pose({ ...D({ crouch: -0.18 }), ...finK[1], knL: [0.12, 0, 0], thL: [0.05, 0, st.spread * 0.5] });
+  const pkk = {
+    knee: [{ thR: [0.4, 0, 0], knR: [0.9, 0, 0], shL: [-1.8, 0, -0.2], elL: [-1.2, 0, 0], shR: [-1.8, 0, -0.25], elR: [-1.2, 0, 0] }, { thR: [-1.85, 0, 0], knR: [2.3, 0, 0], anR: [0.5, 0, 0], flatR: 0, spine: [-0.15, 0, 0], shL: [-1.1, 0, -0.35], elL: [-1.3, 0, 0], shR: [-1.05, 0, -0.35], elR: [-1.3, 0, 0], rootZ: 0.16 }],
+    side: [{ hips: [0, 0.6, 0], thR: [-1.2, 0, 0.3], knR: [2.1, 0, 0] }, { hips: [0, 0.95, 0], spine: [-0.1, -0.5, -0.35], chest: [0, -0.3, 0], thR: [-1.45, 0, 0.6], knR: [0.05, 0, 0], flatR: 0, rootZ: 0.1 }],
+    front: [{ thR: [-1.3, 0, 0], knR: [2.0, 0, 0] }, { thR: [-1.5, 0, 0], knR: [0.08, 0, 0], anR: [0.6, 0, 0], spine: [-0.22, 0, 0], flatR: 0, rootZ: 0.14 }],
+  }[mo.pk || 'front'];
+  P.pkickWind = pose({ ...D({ crouch: -0.08 }), ...pkk[0], knL: [st.crouch * 0.6, 0, 0], thL: [st.lead * 0.3, 0, st.spread] });
+  P.pkickHit = pose({ ...D({ crouch: -0.12 }), ...pkk[1], knL: [0.15, 0, 0], thL: [0.05, 0, st.spread * 0.5] });
+
   // ---------- victory ----------
   const vic = {
     fistRaise: [{ shR: [-2.9, 0, 0.2], elR: [-0.25, 0, 0], shL: [-0.3, 0, 0.25], elL: [-1.2, 0, 0], head: [-0.2, 0, 0] }, { shR: [-3.0, 0, 0.1], elR: [-0.1, 0, 0], shL: [-0.25, 0, 0.3], elL: [-1.3, 0, 0], head: [-0.25, 0, 0] }],
@@ -211,8 +257,12 @@ export function attackTimeline(moveId, m, specialType) {
   const S = m.startup;
   const A = m.active;
   const T = m.total;
+  if (moveId === 'punch2' || moveId === 'punch3' || moveId === 'kick2' || moveId === 'pkick') {
+    // string follow-ups start from the previous hit pose: go straight to the wind-up
+    return [[0, moveId + 'Wind'], [S * 0.55, moveId + 'Wind'], [S, moveId + 'Hit'], [S + A + m.recovery * 0.3, moveId + 'Hit'], [T, 'stance']];
+  }
   if (moveId !== 'special') {
-    return [[0, 'stance'], [S * 0.62, moveId + 'Wind'], [S, moveId + 'Hit'], [S + A + m.recovery * 0.25, moveId + 'Hit'], [T, 'stance']];
+    return [[0, 'stance'], [S * 0.55, moveId + 'Wind'], [S, moveId + 'Hit'], [S + A + m.recovery * 0.25, moveId + 'Hit'], [T, 'stance']];
   }
   switch (specialType) {
     case 'spiral': {

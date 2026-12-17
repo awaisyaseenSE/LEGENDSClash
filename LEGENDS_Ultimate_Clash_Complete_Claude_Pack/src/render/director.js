@@ -64,9 +64,11 @@ export class FxDirector {
     const col = this.color(f.def, m.fx);
     if (id !== 'special') {
       if (phase === 'active') {
-        const j = id === 'kick' ? view.footR : f.def.motion.punch === 'jab' ? view.handL : view.handR;
+        const isKick = id === 'kick' || id === 'kick2' || id === 'pkick';
+        const j = isKick ? (id === 'pkick' && f.def.motion.pk === 'knee' ? view.kneeR : view.footR) : id === 'punch2' ? (f.def.motion.punch === 'jab' ? view.handR : view.handL) : f.def.motion.punch === 'jab' && id === 'punch' ? view.handL : view.handR;
         j.getWorldPosition(v1);
-        fx.arc(v1, id === 'kick' ? 0x8a6a3a : 0x5a5040, facing, { radius: id === 'kick' ? 0.4 : 0.24, life: 0.12, grow: 1.35 });
+        const fin = id === 'punch3' || id === 'kick2' || id === 'pkick';
+        fx.arc(v1, fin ? 0xc8902a : isKick ? 0x8a6a3a : 0x5a5040, facing, { radius: fin ? 0.5 : isKick ? 0.4 : 0.24, life: fin ? 0.18 : 0.12, grow: 1.4 });
       }
       return;
     }
@@ -161,6 +163,18 @@ export class FxDirector {
   /** Combat events from the simulation. */
   event(e, fighters, views, reduced) {
     const fx = this.fx;
+    if (e.type === 'land') {
+      v1.set(e.x, 0, 0);
+      fx.dustPuff(v1, 6, 0);
+      fx.ring(v1, 0xd8c8b0, 1.1, 0.4);
+      if (!reduced) this.stage.shake(0.05);
+      return;
+    }
+    if (e.type === 'dash') {
+      const f = fighters[e.side];
+      if (f) fx.dustPuff(v1.set(f.x, 0, 0), 2, -f.facing * e.dir * 1.2);
+      return;
+    }
     if (e.type === 'hit' || e.type === 'block' || e.type === 'armor') {
       const att = fighters[e.side];
       const tgt = fighters[e.target];
@@ -176,16 +190,22 @@ export class FxDirector {
         this.stage.shake(reduced ? 0 : 0.02);
         return;
       }
-      const col = special ? this.color(att.def, att.d.moves.special.fx) : FX_COLORS.default;
-      fx.burst(v1, special ? col : 0xffe2a0, special ? 1.4 : e.move === 'kick' ? 1.0 : 0.8, special ? 0.24 : 0.16);
-      fx.sparkBurst(v1, col, special ? 20 : 10, special ? 4 : 3, att.facing);
+      const col = special ? this.color(att.def, att.d.moves.special.fx) : e.knockdown ? 0xffb347 : FX_COLORS.default;
+      const big = special || e.knockdown;
+      const size = special ? 1.4 : e.knockdown ? 1.3 : (e.move.startsWith('kick') || e.move === 'pkick' ? 1.0 : 0.8) * (1 + Math.min(2, (e.combo || 1) - 1) * 0.12);
+      fx.burst(v1, special ? col : 0xffe2a0, size, big ? 0.24 : 0.16);
+      fx.sparkBurst(v1, col, big ? 20 : 10, big ? 4 : 3, att.facing);
+      if (e.knockdown && !special) {
+        fx.arc(v1, 0xffd27a, att.facing, { radius: 0.5, life: 0.22, grow: 1.6 });
+        fx.ring(v2.set(tgt.x, 0, 0), 0xffd27a, 1.2, 0.35);
+      }
       if (special && att.d.moves.special.type === 'spiral') {
         fx.arc(v1, col, att.facing, { radius: 0.3, life: 0.2, tilt: 0.8 });
       }
       tv.flash(e.type === 'armor' ? 0xff9a3a : 0xffffff, e.type === 'armor' ? 0.14 : 0.1);
       v2.set(tgt.x, 0, 0);
       if (e.move !== 'punch') fx.dustPuff(v2, special ? 4 : 2, att.facing * 1.2);
-      if (!reduced) this.stage.shake(special ? 0.11 : e.move === 'kick' ? 0.06 : 0.035);
+      if (!reduced) this.stage.shake(special ? 0.11 : e.knockdown ? 0.09 : e.move === 'punch' || e.move === 'punch2' ? 0.035 : 0.06);
     }
   }
 }

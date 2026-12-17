@@ -115,6 +115,19 @@ export class SoundEngine {
         this.tone('square', 300, 200, 0.12, 0.12 * v);
         this.noiseHit(0.08, 0.3 * v, 'bandpass', 900, 500, 2);
         break;
+      case 'dash':
+        this.noiseHit(0.16, 0.16 * v, 'bandpass', 300, 1200, 1.2);
+        this.tone('sine', 140, 90, 0.08, 0.12 * v);
+        break;
+      case 'land':
+        this.tone('sine', 70, 35, 0.3, 0.75 * v);
+        this.noiseHit(0.18, 0.35 * v, 'lowpass', 900, 150, 0.7);
+        break;
+      case 'finisher':
+        this.tone('sine', 130, 40, 0.3, 0.85 * v);
+        this.tone('triangle', 330, 110, 0.18, 0.18 * v);
+        this.noiseHit(0.16, 0.5 * v, 'bandpass', 2000, 500, 1);
+        break;
       case 'whoosh':
         this.noiseHit(0.14, 0.18 * v, 'bandpass', 500, 2200, 1.5);
         break;

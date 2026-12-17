@@ -90,11 +90,23 @@ export function createHUD() {
     if (!hold) annTimer = setTimeout(() => (el.ann.className = 'announcer'), ms + 50);
   }
 
+  const comboEl = [$('combo-p1'), $('combo-p2')];
+  const comboTimer = [0, 0];
+  function showCombo(side, n, finisher) {
+    const el = comboEl[side];
+    clearTimeout(comboTimer[side]);
+    el.className = `combo combo--p${side + 1}`;
+    el.innerHTML = `<b>${n} HITS</b><span>${finisher ? 'KNOCKDOWN!' : 'COMBO'}</span>`;
+    void el.offsetWidth;
+    el.classList.add('show');
+    comboTimer[side] = setTimeout(() => (el.className = `combo combo--p${side + 1}`), 1150);
+  }
+
   function clearAnnounce() {
     clearTimeout(annTimer);
     el.ann.className = 'announcer';
     el.ann.textContent = '';
   }
 
-  return { setup, update, announce, clearAnnounce };
+  return { setup, update, announce, clearAnnounce, showCombo };
 }

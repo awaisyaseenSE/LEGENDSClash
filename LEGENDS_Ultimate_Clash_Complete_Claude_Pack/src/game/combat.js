@@ -1,6 +1,6 @@
 // Pure combat simulation: fighter state machine, movement, pushboxes,
 // hit/hurt detection, guard, meter. No rendering, no DOM, no wall-clock.
-import { BASE_MOVES, BLOCK } from '../config/fighters.js';
+import { BASE_MOVES, BLOCK, MOVE_IDS, CHAINS, CHAIN_SCALE } from '../config/fighters.js';
 
 export const STEP_MS = 1000 / 60;
 export const ARENA_BOUNDS = { min: -4.6, max: 4.6 };
@@ -11,7 +11,12 @@ export const METER_BLOCK = 8;
 export const METER_PASSIVE_PER_SEC = 1;
 export const SPECIAL_MIN = 16;
 export const SPECIAL_MAX = 25;
-export const HITSTOP = { hit: 70, block: 45, special: 110 };
+export const HITSTOP = { hit: 70, block: 45, special: 110, finisher: 95 };
+export const CHAIN_DELAY = 40; // ms after contact before the next string move may start
+export const DOWN_MS = 820; // fall + lie on the ground after a knockdown (invulnerable)
+export const GETUP_MS = 420; // getting back up (invulnerable)
+export const DASH = { window: 260, fwdMs: 230, fwdDist: 1.05, backMs: 260, backDist: 0.85, attackCancel: 90 };
+export const INVULNERABLE = new Set(['ko', 'down', 'getup']);
 
 export const NEUTRAL_INPUT = Object.freeze({ left: false, right: false, block: false, punch: false, kick: false, special: false });
 
@@ -31,7 +36,7 @@ export function deriveFighter(def) {
   const walkSpeed = 2.2 + norm(speed, 46, 96) * 1.1; // 2.2 - 3.3 units/s
   const timing = 1.06 - norm(speed, 46, 96) * 0.12; // 1.06 - 0.94
   const moves = {};
-  for (const id of ['punch', 'kick', 'special']) {
+  for (const id of MOVE_IDS) {
     const o = (def.moves && def.moves[id]) || {};
     const m = { ...BASE_MOVES[id], ...o, id };
     const tm = o.fixedTiming ? 1 : timing;
@@ -47,7 +52,7 @@ export function deriveFighter(def) {
     }
     m.hits = hits;
     m.reach += ((def.body && def.body.pushHalf) || 0.36) - 0.36; // bigger bodies reach a little farther
-    m.path = (o.path || []).map((p) => ({ from: p.from * tm, to: p.to * tm, dist: p.dist }));
+    m.path = (o.path || BASE_MOVES[id].path || []).map((p) => ({ from: p.from * tm, to: p.to * tm, dist: p.dist }));
     moves[id] = m;
   }
   const d = {
@@ -66,6 +71,8 @@ export function createFighter(def, side, x, hp = 100) {
     state: 'idle', t: 0, dur: 0, move: null, buffer: null,
     walkDir: 0, push: 0, pushDir: 0,
     lastHitAt: -1, lastBlockAt: -1,
+    age: 0, prevDir: 0, tapDir: 0, tapAt: -1e9, dashDir: 0,
+    combo: 0, hurtKind: 'high',
   };
 }
 
@@ -86,18 +93,31 @@ export function movePhase(f) {
   return 'recovery';
 }
 
-function startMove(f, id, events) {
+function startMove(f, id, events, depth = 0) {
   const m = f.d.moves[id];
   f.state = 'attack';
   f.t = 0;
   f.walkDir = 0;
-  f.move = { id, m, hitIdx: 0, landed: false, blocked: false, whiffReported: false };
+  f.move = { id, m, hitIdx: 0, landed: false, blocked: false, whiffReported: false, depth, contactT: -1 };
   if (id === 'special') {
     f.meter = 0; // consumed exactly once, on acceptance
     events.push({ type: 'special', side: f.side, fx: m.fx, specialType: m.type });
   } else {
-    events.push({ type: 'attack', side: f.side, move: id });
+    events.push({ type: 'attack', side: f.side, move: id, depth });
   }
+}
+
+/** Next move in a string if the buffered press continues one (only after contact). */
+function chainTarget(f) {
+  const mv = f.move;
+  if (!f.buffer || !mv || mv.contactT < 0) return null;
+  if (f.t < mv.contactT + CHAIN_DELAY) return null;
+  if (f.t > mv.m.total - mv.m.recovery * 0.2) return null;
+  const action = f.buffer.action;
+  if (action === 'special') return mv.id !== 'special' && f.meter >= METER_MAX ? 'special' : null; // special cancel
+  if (mv.depth >= 2) return null;
+  const next = CHAINS[mv.id] && CHAINS[mv.id][action];
+  return next || null;
 }
 
 function setState(f, state, dur = 0) {
@@ -127,13 +147,59 @@ function stepFighter(f, input, dt, events, controlEnabled) {
     f.buffer = null;
   }
 
+  // Double-tap detection (press edges of left/right) for dash / backdash.
+  f.age += dt;
+  const dirNow = controlEnabled ? (input.right ? 1 : 0) - (input.left ? 1 : 0) : 0;
+  let dashReq = 0;
+  if (dirNow !== 0 && dirNow !== f.prevDir) {
+    if (f.tapDir === dirNow && f.age - f.tapAt <= DASH.window) {
+      dashReq = dirNow;
+      f.tapDir = 0;
+      f.tapAt = -1e9;
+    } else {
+      f.tapDir = dirNow;
+      f.tapAt = f.age;
+    }
+  }
+  f.prevDir = dirNow;
+
   f.t += dt;
   switch (f.state) {
     case 'ko':
     case 'victory':
       return;
+    case 'down':
+      if (f.t >= 360 && f.t - dt < 360) events.push({ type: 'land', side: f.side, x: f.x });
+      if (f.t >= DOWN_MS) setState(f, 'getup');
+      return;
+    case 'getup':
+      if (f.t >= GETUP_MS) {
+        setState(f, 'idle');
+        f.combo = 0;
+        break;
+      }
+      return;
+    case 'dash': {
+      const fwd = f.dashDir > 0;
+      const dur = fwd ? DASH.fwdMs : DASH.backMs;
+      const dist = (fwd ? DASH.fwdDist : DASH.backDist) * f.dashDir;
+      const e = (k) => 1 - (1 - Math.min(1, k)) * (1 - Math.min(1, k));
+      f.x += f.facing * dist * (e(f.t / dur) - e((f.t - dt) / dur));
+      if (fwd && f.buffer && f.t >= DASH.attackCancel && f.buffer.action !== 'special') {
+        const a = f.buffer.action;
+        f.buffer = null;
+        startMove(f, a, events);
+        return;
+      }
+      if (f.t >= dur) setState(f, 'idle');
+      else return;
+      break;
+    }
     case 'hitstun':
-      if (f.t >= f.dur) setState(f, 'idle');
+      if (f.t >= f.dur) {
+        setState(f, 'idle');
+        f.combo = 0;
+      }
       break;
     case 'blockstun':
       if (f.t >= f.dur) {
@@ -150,6 +216,13 @@ function stepFighter(f, input, dt, events, controlEnabled) {
       if (f.t >= BLOCK.release) setState(f, 'idle');
       break;
     case 'attack': {
+      const next = chainTarget(f);
+      if (next) {
+        const depth = next === 'special' ? f.move.depth : f.move.depth + 1;
+        f.buffer = null;
+        startMove(f, next, events, depth);
+        return;
+      }
       const m = f.move.m;
       // Scripted travel (dashes, lunges, feints).
       for (const p of m.path) {
@@ -188,7 +261,14 @@ function stepFighter(f, input, dt, events, controlEnabled) {
     f.walkDir = 0;
     return;
   }
-  const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  if (dashReq) {
+    setState(f, 'dash');
+    f.dashDir = dashReq === f.facing ? 1 : -1;
+    f.walkDir = 0;
+    events.push({ type: 'dash', side: f.side, dir: f.dashDir });
+    return;
+  }
+  const dir = dirNow;
   if (dir !== 0) {
     const forward = dir === f.facing;
     f.x += dir * (forward ? f.d.walkSpeed : f.d.backSpeed) * (dt / 1000);
@@ -267,7 +347,7 @@ function pendingHit(att, tgt) {
     mv.hitIdx++; // window for this hit passed without contact
     return pendingHit(att, tgt);
   }
-  if (tgt.state === 'ko') return null;
+  if (INVULNERABLE.has(tgt.state)) return null;
   if (!inReach(att, tgt, m.reach)) return null;
   return { idx: mv.hitIdx, damage: h.damage, m, mv };
 }
@@ -277,7 +357,8 @@ function applyHit(match, att, tgt, hit, events) {
   const mv = hit.mv;
   mv.hitIdx++;
   const blocked = isGuarding(tgt);
-  const raw = hit.damage * tgt.d.takenMult;
+  const raw = hit.damage * tgt.d.takenMult * (CHAIN_SCALE[mv.depth] || CHAIN_SCALE[CHAIN_SCALE.length - 1]);
+  const lastHit = mv.hitIdx >= m.hits.length;
   let dmg;
   const armored = !blocked && tgt.state === 'attack' && tgt.move && tgt.move.m.armor && tgt.t < tgt.move.m.startup && !tgt.move.armorUsed;
   if (armored) {
@@ -293,6 +374,7 @@ function applyHit(match, att, tgt, hit, events) {
     match.stats[att.side].hits++;
     match.stats[att.side].damage += dealtA;
     if (att.move === mv && m.id !== 'special' && mv.hitIdx >= m.hits.length) att.t = Math.max(att.t, m.startup + m.active);
+    if (att.move === mv) mv.contactT = att.t;
     match.hitstop = Math.max(match.hitstop || 0, HITSTOP.block);
     events.push({ type: 'armor', side: att.side, target: tgt.side, move: m.id, damage: dmg, x: (att.x + tgt.x) / 2, ko: tgt.hp <= 0 });
     return;
@@ -311,11 +393,17 @@ function applyHit(match, att, tgt, hit, events) {
   } else {
     dmg = Math.max(1, Math.round(raw));
     mv.landed = true;
+    const wasStunned = tgt.state === 'hitstun';
     tgt.hp = Math.max(0, tgt.hp - dmg);
     tgt.lastHitAt = match.time;
     tgt.buffer = null;
+    tgt.combo = wasStunned ? tgt.combo + 1 : 1;
+    tgt.hurtKind = m.height || 'mid';
     if (tgt.hp <= 0) setState(tgt, 'ko');
-    else setState(tgt, 'hitstun', m.hitstun);
+    else if (m.knockdown && lastHit) {
+      setState(tgt, 'down');
+      events.push({ type: 'knockdown', side: att.side, target: tgt.side, move: m.id });
+    } else setState(tgt, 'hitstun', m.hitstun);
     att.meter = Math.min(METER_MAX, att.meter + m.meter);
     tgt.push = m.pushback;
     const st = match.stats[att.side];
@@ -326,11 +414,13 @@ function applyHit(match, att, tgt, hit, events) {
   tgt.pushDir = att.facing;
   // Single-hit normals skip the rest of their active window once they connect.
   if (att.move === mv && m.id !== 'special' && mv.hitIdx >= m.hits.length) att.t = Math.max(att.t, m.startup + m.active);
-  const stop = blocked ? HITSTOP.block : m.id === 'special' ? HITSTOP.special : HITSTOP.hit;
+  if (att.move === mv) mv.contactT = att.t;
+  const stop = blocked ? HITSTOP.block : m.id === 'special' ? HITSTOP.special : m.knockdown ? HITSTOP.finisher : HITSTOP.hit;
   match.hitstop = Math.max(match.hitstop || 0, stop);
   events.push({
     type: blocked ? 'block' : 'hit', side: att.side, target: tgt.side, move: m.id, fx: m.fx,
-    damage: dmg, x: (att.x + tgt.x) / 2, ko: tgt.hp <= 0,
+    damage: dmg, x: (att.x + tgt.x) / 2, ko: tgt.hp <= 0, combo: blocked ? 0 : tgt.combo, depth: mv.depth,
+    knockdown: !blocked && !!m.knockdown && lastHit, height: m.height || 'mid',
   });
 }
 
@@ -357,7 +447,7 @@ export function stepCombat(match, inputs, dt, events, opts) {
   separate(a, b, order);
   // Auto-face opponent when not committed to a move.
   for (const [f, o] of [[a, b], [b, a]]) {
-    if (f.state !== 'attack' && f.state !== 'ko' && f.state !== 'victory') {
+    if (f.state !== 'attack' && f.state !== 'victory' && !INVULNERABLE.has(f.state) && f.state !== 'dash') {
       const s = Math.sign(o.x - f.x);
       if (s) f.facing = s;
     }

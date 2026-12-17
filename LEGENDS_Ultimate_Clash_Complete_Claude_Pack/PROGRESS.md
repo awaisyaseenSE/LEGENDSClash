@@ -33,6 +33,14 @@ macOS 26.6.2 (Apple M4), Node v26.8.2, npm 11.19.1, git 2.54.0, Google Chrome 15
 - `references/` and the brief text are git-ignored by default (owner's private planning material; never shipped in dist).
 - Local QA preview used port 4791 (4173 was occupied by another local process).
 
+## v1.1 — combat feel update (owner request: "more like a classic 3D arcade fighter")
+- Combo strings (P,P,P · P,K · P,P,K · K,K · K,P,P), max 3 moves, with damage scaling (100/88/78%). Each fighter has its own punch, kick and knee finishers.
+- Knockdown (fall, ground impact, invulnerable get-up), double-tap dash/backdash, head vs body hurt reactions, combo counter HUD, new SFX/VFX.
+- CPU: continues strings after contact, cancels into specials, dashes, guards while recovering, punishes blocked finishers, raises guard against mashing.
+- Verified: `npm test` 50/50 (10 new combo tests), `npm run test:browser` 44/44, battle draw calls 91.
+- CPU vs scripted players (30 matches each): Normal: masher 21/30, tactical 20/30 player wins; Hard: masher 15/30, tactical 1/30.
+- Deployed via GitHub Pages workflow at the repo root (the git repo is the parent folder `LEGENDSClash/`).
+
 ## Next action (owner)
 1. Play on a real iPhone (Safari) and Android phone (Chrome) via `npm run dev -- --host 0.0.0.0` on the same Wi-Fi.
 2. If happy: create the public GitHub repo, push, set Pages source to GitHub Actions, and verify the live URL (README §GitHub Pages).

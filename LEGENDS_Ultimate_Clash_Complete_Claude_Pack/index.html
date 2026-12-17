@@ -127,6 +127,8 @@
         </div>
 
         <div class="announcer" id="announcer" aria-live="assertive" role="status"></div>
+        <div class="combo combo--p1" id="combo-p1" aria-hidden="true"></div>
+        <div class="combo combo--p2" id="combo-p2" aria-hidden="true"></div>
         <div class="kb-hint" id="kb-hint">A/D move · J punch · K kick · L block · I special · Esc pause</div>
 
         <div class="controls" id="touch-controls">
@@ -203,9 +205,11 @@
               <tr><th>Kick</th><td>K</td><td>KICK</td></tr>
               <tr><th>Block</th><td>Hold L</td><td>Hold BLOCK</td></tr>
               <tr><th>Special</th><td>I (meter full)</td><td>SPECIAL</td></tr>
+              <tr><th>Combo</th><td>J J J · J K · K K · J J K</td><td>Tap PUNCH/KICK again as a hit lands</td></tr>
+              <tr><th>Dash</th><td>Double-tap ← or →</td><td>Double-tap the pad</td></tr>
               <tr><th>Pause</th><td>Esc</td><td>Pause button</td></tr>
             </table>
-            <p class="muted small">Win 2 rounds to win the match. Specials need a full meter — land hits, block, or wait to fill it.</p>
+            <p class="muted small">Win 2 rounds to win the match. Keep pressing as your hits land to chain up to 3-hit combos — the last hit knocks down. Specials need a full meter (and can cancel a landed hit).</p>
           </details>
           <div class="modal-actions modal-actions--row">
             <button class="btn btn--ghost btn--sm" id="set-reset" type="button">Reset record</button>
